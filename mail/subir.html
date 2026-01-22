@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subir Actividades</title>
+    <link rel="stylesheet" href="src/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Subir Nueva Actividad</h1>
+            <p>Completa el formulario para agregar una actividad</p>
+            <nav>
+                <a href="index.html">Ver</a>
+                <a href="subir.html" class="active">Subir</a>
+            </nav>
+        </header>
+
+        <!-- Formulario -->
+        <main>
+            <form class="formulario" id="formulario-actividad">
+                <div class="campo">
+                    <label>Estudiante:</label>
+                    <select id="estudiante" required>
+                        <option value="">Selecciona estudiante</option>
+                        <option value="edgar">Edgar</option>
+                        <option value="ramiro">Ramiro</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label>Unidad:</label>
+                    <select id="unidad" required>
+                        <option value="">Selecciona unidad</option>
+                        <option value="Unidad 1">Unidad 1</option>
+                        <option value="Unidad 2">Unidad 2</option>
+                        <option value="Unidad 3">Unidad 3</option>
+                        <option value="Unidad 4">Unidad 4</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label>Título de la actividad:</label>
+                    <input type="text" id="titulo" placeholder="Ej: Galería de imágenes" required>
+                </div>
+
+                <div class="campo">
+                    <label>Descripción:</label>
+                    <textarea id="descripcion" rows="3" placeholder="Describe tu actividad..." required></textarea>
+                </div>
+
+                <div class="campo">
+                    <label>Link de la página web:</label>
+                    <input type="url" id="link" placeholder="https://ejemplo.com/mipagina" required>
+                    <small class="ayuda">Pega aquí el enlace de tu página web creada</small>
+                </div>
+
+                <div class="botones">
+                    <button type="button" class="cancelar" onclick="cancelar()">Cancelar</button>
+                    <button type="submit" class="enviar">Enviar Actividad</button>
+                </div>
+            </form>
+
+            <!-- Mensaje de éxito -->
+            <div id="mensaje-exito" class="mensaje-exito" style="display:none">
+                <div class="icono-exito">✅</div>
+                <h3>¡Actividad subida exitosamente!</h3>
+                <p>La actividad ha sido guardada en el portafolio.</p>
+                <div class="acciones-exito">
+                    <a href="index.html" class="btn-ver">Ver actividades</a>
+                    <button onclick="nuevaActividad()" class="btn-nueva">Subir otra</button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2023 - Portafolio de Actividades</p>
+        </footer>
+    </div>
+
+    <script>
+        // Obtener actividades existentes
+        let actividades = JSON.parse(localStorage.getItem('actividadesPortafolio')) || [];
+        
+        // Generar ID único
+        function generarId() {
+            return actividades.length > 0 ? Math.max(...actividades.map(a => a.id)) + 1 : 1;
+        }
+        
+        // Manejar envío del formulario
+        document.getElementById('formulario-actividad').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // Obtener valores del formulario
+            const actividad = {
+                id: generarId(),
+                estudiante: document.getElementById('estudiante').value,
+                unidad: document.getElementById('unidad').value,
+                titulo: document.getElementById('titulo').value,
+                descripcion: document.getElementById('descripcion').value,
+                link: document.getElementById('link').value,
+                fecha: new Date().toLocaleDateString('es-ES')
+            };
+            
+            // Validar link
+            if (!actividad.link.startsWith('http')) {
+                alert('Por favor, ingresa un enlace válido (debe comenzar con http:// o https://)');
+                return;
+            }
+            
+            // Agregar a la lista
+            actividades.push(actividad);
+            
+            // Guardar en localStorage
+            localStorage.setItem('actividadesPortafolio', JSON.stringify(actividades));
+            
+            // Mostrar mensaje de éxito
+            document.querySelector('.formulario').style.display = 'none';
+            document.getElementById('mensaje-exito').style.display = 'block';
+            
+            console.log('Actividad guardada:', actividad);
+        });
+        
+        function cancelar() {
+            if (confirm('¿Cancelar el envío? Los datos no se guardarán.')) {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        function nuevaActividad() {
+            // Mostrar formulario y limpiar
+            document.querySelector('.formulario').style.display = 'block';
+            document.getElementById('mensaje-exito').style.display = 'none';
+            document.getElementById('formulario-actividad').reset();
+        }
+    </script>
+</body>
+</html>
