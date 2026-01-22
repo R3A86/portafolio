@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ver Actividades</title>
+    <link rel="stylesheet" href="src/css/style.css">
+    <script src="data.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Portafolio de Actividades</h1>
+            <p>Estudiantes: Edgar Reyes de la Cruz y Ramiro </p>
+            <nav>
+                <a href="index.html" class="active">Ver</a>
+                <a href="subir.html">Subir</a>
+            </nav>
+        </header>
+
+        <!-- Selección de Estudiante -->
+        <section class="estudiantes">
+            <h2>Selecciona un estudiante:</h2>
+            <div class="botones">
+                <button class="estudiante-btn active" onclick="mostrarEstudiante('edgar')">Edgar</button>
+                <button class="estudiante-btn" onclick="mostrarEstudiante('ramiro')">Ramiro</button>
+            </div>
+        </section>
+
+        <!-- Contenido Principal -->
+        <main id="actividades-container">
+            <!-- Las actividades se cargan desde JavaScript -->
+        </main>
+
+        <footer>
+            <p>© 2026 - Universidad Tecnológica de Coahuila </p>
+            <p>Desarrollado por Edgar Reyes de la Cruz y Ramiro </p>
+            <p>Seccion: 5DSMA</p>
+            <p class="estadisticas">Total actividades: <span id="total-actividades">0</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Cargar datos al iniciar
+        let actividades = JSON.parse(localStorage.getItem('actividadesPortafolio')) || [];
+        
+        // Mostrar actividades por defecto (Edgar)
+        mostrarEstudiante('edgar');
+        
+        function mostrarEstudiante(estudiante) {
+            // Actualizar botones
+            document.querySelectorAll('.estudiante-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filtrar actividades por estudiante
+            const actividadesEstudiante = actividades.filter(a => a.estudiante === estudiante);
+            
+            // Mostrar en pantalla
+            mostrarActividades(actividadesEstudiante, estudiante);
+            actualizarEstadisticas();
+        }
+        
+        function mostrarActividades(lista, estudiante) {
+            const container = document.getElementById('actividades-container');
+            
+            if (lista.length === 0) {
+                container.innerHTML = `
+                    <div class="no-actividades">
+                        <h2>Actividades de ${estudiante.charAt(0).toUpperCase() + estudiante.slice(1)}</h2>
+                        <p>No hay actividades registradas aún.</p>
+                        <a href="subir.html" class="btn-subir">Subir primera actividad</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `<h2>Actividades de ${estudiante.charAt(0).toUpperCase() + estudiante.slice(1)}</h2>`;
+            
+            // Agrupar por unidad
+            const unidades = {};
+            lista.forEach(actividad => {
+                if (!unidades[actividad.unidad]) {
+                    unidades[actividad.unidad] = [];
+                }
+                unidades[actividad.unidad].push(actividad);
+            });
+            
+            // Mostrar por unidad
+            Object.keys(unidades).forEach(unidadNombre => {
+                html += `
+                    <div class="unidad">
+                        <h3>${unidadNombre}</h3>
+                `;
+                
+                unidades[unidadNombre].forEach(actividad => {
+                    html += `
+                        <div class="actividad" data-id="${actividad.id}">
+                            <h4>${actividad.titulo}</h4>
+                            <p>${actividad.descripcion}</p>
+                            <div class="link-container">
+                                <a href="${actividad.link}" target="_blank" class="link-btn">
+                                    🌐 Ver página web
+                                </a>
+                                <button onclick="eliminarActividad(${actividad.id})" class="btn-eliminar">
+                                    🗑️ Eliminar
+                                </button>
+                            </div>
+                            <small>Subido el: ${actividad.fecha}</small>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        function eliminarActividad(id) {
+            if (confirm('¿Estás seguro de eliminar esta actividad?')) {
+                actividades = actividades.filter(a => a.id !== id);
+                localStorage.setItem('actividadesPortafolio', JSON.stringify(actividades));
+                
+                // Recargar vista actual
+                const estudianteActivo = document.querySelector('.estudiante-btn.active').textContent.toLowerCase();
+                mostrarEstudiante(estudianteActivo);
+            }
+        }
+        
+        function actualizarEstadisticas() {
+            document.getElementById('total-actividades').textContent = actividades.length;
+        }
+        
+        // Mostrar datos precargados si no hay actividades
+        if (actividades.length === 0) {
+            actividades = [
+                {
+                    id: 1,
+                    estudiante: 'edgar',
+                    unidad: 'Unidad 1',
+                    titulo: '',
+                    descripcion: 'Creación de página HTML básica con estructura semántica',
+                    link: 'https://ejemplo.com/edgar1',
+                    fecha: '15/09/2023'
+                },
+                {
+                    id: 2,
+                    estudiante: 'edgar',
+                    unidad: 'Unidad 2',
+                    titulo: '',
+                    descripcion: 'Aplicación de estilos CSS a elementos HTML',
+                    link: 'https://ejemplo.com/edgar2',
+                    fecha: '20/09/2023'
+                },
+                {
+                    id: 3,
+                    estudiante: 'ramiro',
+                    unidad: 'Unidad 1',
+                    titulo: '',
+                    descripcion: 'Imágenes, audio y video en HTML5',
+                    link: 'https://ejemplo.com/ramiro1',
+                    fecha: '18/09/2023'
+                }
+            ];
+            localStorage.setItem('actividadesPortafolio', JSON.stringify(actividades));
+            mostrarEstudiante('edgar');
+        }
+    </script>
+</body>
+</html>
